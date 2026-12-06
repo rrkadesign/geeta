@@ -81,6 +81,33 @@
     a.textContent = d[4] + ' — दोहा ' + d[0];
   }
 
+  // ---------- हंसनाद गीतामृतं: verse search ("2.47", or words) ----------
+  var V = window.VERSES, vq = document.getElementById('vq');
+  if (V && vq) {
+    var vout = document.getElementById('vresults'), vinfo = document.getElementById('vinfo');
+    var vidx = V.map(function (v) { return norm(v[4]); });
+    var vrun = function () {
+      var s = vq.value.trim(), hits = [], m = s.match(/^(\d{1,2})\s*[.:\s,\-]\s*(\d{1,2})$/);
+      if (!s) { vout.innerHTML = ''; vinfo.textContent = ''; return; }
+      if (m) {
+        var c = +m[1], n = +m[2];
+        V.forEach(function (v) { if (v[0] === c && v[1] <= n && n <= v[2]) hits.push(v); });
+      } else {
+        var ns = norm(s);
+        V.forEach(function (v, i) { if (vidx[i].indexOf(ns) > -1) hits.push(v); });
+      }
+      vinfo.textContent = hits.length ? hits.length + ' पद मिले' + (hits.length > 60 ? ' (पहले 60 दिखाए गए हैं)' : '') : 'कुछ नहीं मिला';
+      var re = m ? null : new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+      vout.innerHTML = hits.slice(0, 60).map(function (v) {
+        var t = esc(v[4]);
+        if (re) t = t.replace(re, function (x) { return '<mark>' + x + '</mark>'; });
+        var lab = v[1] ? (v[0] + '.' + v[1] + (v[2] > v[1] ? '–' + v[2] : '')) : v[0] + '.–';
+        return '<li><a href="' + v[6] + '.html#' + v[3] + '"><span class="rn">' + lab + '</span><span>' + t + '<span class="rs">' + esc(v[5]) + '</span></span></a></li>';
+      }).join('');
+    };
+    vq.addEventListener('input', vrun);
+  }
+
   // ---------- visitor counter (आगंतुक संख्या) ----------
   // Free public counter (abacus.jasoncameron.dev). One count per browser session; later pages only read the total.
   var vc = document.querySelector('.visitors .vc');
