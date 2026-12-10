@@ -109,23 +109,29 @@
   }
 
   // ---------- visitor counter (आगंतुक संख्या) ----------
-  // Free public counter (abacus.jasoncameron.dev). One count per browser session; later pages only read the total.
-  var vc = document.querySelector('.visitors .vc');
-  if (vc) {
+  // Free public counter (abacus.jasoncameron.dev). One count per browser session, on whichever page the visitor
+  // arrives; the total is shown on the home page only.
+  (function () {
+    var vc = document.querySelector('.visitors .vc');
     var API = 'https://abacus.jasoncameron.dev', NS = 'adhyatm-granthavali-k7q2', KEY = 'visitors';
     var host = location.hostname;
+    var local = location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '';
     var fmt = function (n) { return Number(n).toLocaleString('hi-IN'); };
-    var show = function (n) { vc.textContent = fmt(n); try { sessionStorage.setItem('ag-vc', n); } catch (e) {} };
-    var cached = null; try { cached = sessionStorage.getItem('ag-vc'); } catch (e) {}
-    if (cached) vc.textContent = fmt(cached);
-    if (location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '') {
-      vc.textContent = '—'; vc.title = 'स्थानीय पूर्वावलोकन में गिनती नहीं होती; वेबसाइट प्रकाशित होने पर संख्या दिखेगी';
-    } else {
-      var counted = null; try { counted = sessionStorage.getItem('ag-counted'); } catch (e) {}
-      var url = API + (counted ? '/get/' : '/hit/') + NS + '/' + KEY;
-      fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-        .then(function (j) { if (typeof j.value === 'number') { show(j.value); try { sessionStorage.setItem('ag-counted', '1'); } catch (e) {} } })
-        .catch(function () { if (!cached) vc.textContent = '—'; });
+    var cached = null, counted = null;
+    try { cached = sessionStorage.getItem('ag-vc'); counted = sessionStorage.getItem('ag-counted'); } catch (e) {}
+    if (local) {
+      if (vc) { vc.textContent = '—'; vc.title = 'स्थानीय पूर्वावलोकन में गिनती नहीं होती; वेबसाइट प्रकाशित होने पर संख्या दिखेगी'; }
+      return;
     }
-  }
+    if (!vc && counted) return;              // already counted this visit, nothing to show here
+    if (vc && cached) vc.textContent = fmt(cached);
+    fetch(API + (counted ? '/get/' : '/hit/') + NS + '/' + KEY)
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (j) {
+        if (typeof j.value !== 'number') return;
+        try { sessionStorage.setItem('ag-counted', '1'); sessionStorage.setItem('ag-vc', j.value); } catch (e) {}
+        if (vc) vc.textContent = fmt(j.value);
+      })
+      .catch(function () { if (vc && !cached) vc.textContent = '—'; });
+  })();
 })();
