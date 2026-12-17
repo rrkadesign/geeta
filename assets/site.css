@@ -250,8 +250,43 @@ footer.site { background: var(--paper-2); border-top: 1px solid var(--line); tex
 @media (max-width: 900px) { .tcover { max-width: 300px; } }
 @media (max-width: 560px) { .verse { padding: 18px 12px 12px; } .verse .vl { font-size: 1.08em; } .tcover.sm { width: 90px; } .tcover.sm .t3 { font-size: 14px; } .tcover.sm .t1 { font-size: 9px; } }
 
+/* ---------- "ग्रन्थ" drop-down (used when there are many books) ---------- */
+.dd { position: relative; }
+.dd-b { font: inherit; font-size: 16px; cursor: pointer; background: transparent; color: var(--ink-2); padding: 5px 13px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+.dd-b:hover, .dd.open .dd-b { background: var(--saffron-soft); color: var(--maroon); }
+.dd-b.here { color: var(--maroon); background: var(--saffron-soft); border-color: color-mix(in srgb, var(--saffron) 30%, transparent); }
+.dd-m { display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 280px; background: var(--card); border: 1px solid var(--gold-soft); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; flex-direction: column; }
+.dd.open .dd-m { display: flex; }
+.dd-m a { border-radius: 8px; padding: 7px 12px; white-space: normal; }
+.chant[aria-pressed="true"] { border-color: var(--saffron); color: var(--saffron); }
+
+/* ---------- welcome screen (first shloka of the Gita) ---------- */
+.welcome { display: none; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
+  background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--saffron) 22%, var(--paper)) 0%, var(--paper) 62%); }
+html.w-on .welcome { display: flex; }
+html.w-on body { overflow: hidden; }
+.welcome.leaving { opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.w-card { max-width: 640px; width: 100%; text-align: center; margin: auto; padding: 34px 26px 30px; background: var(--card); border: 1px solid var(--gold); border-radius: 22px; box-shadow: var(--shadow), 0 0 0 6px color-mix(in srgb, var(--gold-soft) 45%, transparent); animation: w-in .9s ease both; }
+@keyframes w-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.w-om { font-family: var(--display); font-size: 74px; line-height: 1; color: var(--saffron); text-shadow: 0 0 28px color-mix(in srgb, var(--gold) 55%, transparent); }
+.w-top { margin: 6px 0 14px; color: var(--gold); font-family: var(--display); letter-spacing: .04em; }
+.w-who { margin: 0; color: var(--saffron); font-family: var(--display); font-size: 1.05em; }
+.w-sl { margin: 6px 0 4px; font-family: var(--display); font-size: clamp(22px, 5.2vw, 31px); line-height: 1.7; color: var(--maroon); }
+.w-ref { margin: 0 0 16px; color: var(--muted); font-size: .8em; }
+.w-hello { margin: 0 0 18px; font-size: 1.08em; color: var(--ink); }
+.w-btns { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.w-snd, .w-quiet { display: none; }
+.welcome.has-audio .w-snd { display: inline; }
+.welcome.has-audio .w-quiet { display: inline-block; }
+.w-quiet { font: inherit; font-size: .85em; background: none; border: 0; color: var(--muted); text-decoration: underline; text-decoration-color: var(--gold-soft); text-underline-offset: 4px; cursor: pointer; padding: 6px 10px; }
+.w-quiet:hover { color: var(--saffron); }
+@media (prefers-reduced-motion: reduce) { .w-card { animation: none; } .welcome.leaving { transition: none; } }
+@media print { .welcome { display: none !important; } }
+
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
+  .dd-b { width: 100%; text-align: left; }
+  .dd-m { display: flex; position: static; box-shadow: none; border: 0; background: transparent; padding: 0 0 0 14px; min-width: 0; }
   .menu { display: inline-block; }
   .tabs { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--paper); border-bottom: 1px solid var(--line); flex-direction: column; padding: 8px 16px 14px; }
   .tabs.open { display: flex; }

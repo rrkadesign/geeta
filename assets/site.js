@@ -108,9 +108,61 @@
     vq.addEventListener('input', vrun);
   }
 
+  // ---------- "ग्रन्थ" drop-down ----------
+  var dd = document.querySelector('.dd');
+  if (dd) {
+    var ddb = dd.querySelector('.dd-b');
+    var ddSet = function (o) { dd.classList.toggle('open', o); ddb.setAttribute('aria-expanded', o); };
+    ddb.addEventListener('click', function (e) { e.stopPropagation(); ddSet(!dd.classList.contains('open')); });
+    document.addEventListener('click', function (e) { if (!dd.contains(e.target)) ddSet(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ddSet(false); });
+  }
+
+  // ---------- welcome screen and chant of Gita 1.1 ----------
+  // Sound starts only after the visitor taps "प्रवेश करें" (browsers block autoplay). The chant file is
+  // assets/audio/gita-1-1.mp3; until it exists the welcome screen simply shows the shloka without sound.
+  var rootPath = document.body.dataset.root || '';
+  var chantSrc = rootPath + 'assets/audio/gita-1-1.mp3', chant = null;
+  var cbtn = document.querySelector('.chant'), wel = document.getElementById('welcome');
+  function chantAudio() {
+    if (!chant) {
+      chant = new Audio(chantSrc);
+      chant.addEventListener('ended', function () { if (cbtn) cbtn.setAttribute('aria-pressed', 'false'); });
+      chant.addEventListener('pause', function () { if (cbtn) cbtn.setAttribute('aria-pressed', String(!chant.paused)); });
+      chant.addEventListener('play', function () { if (cbtn) cbtn.setAttribute('aria-pressed', 'true'); });
+    }
+    return chant;
+  }
+  function playChant() { var a = chantAudio(); a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function () {}); }
+  if (location.protocol !== 'file:' && window.fetch) {
+    fetch(chantSrc, { method: 'HEAD' }).then(function (r) {
+      if (!r.ok) throw 0;
+      if (cbtn) cbtn.hidden = false;
+      if (wel) wel.classList.add('has-audio');
+    }).catch(function () {});
+  }
+  if (cbtn) cbtn.addEventListener('click', function () {
+    var a = chantAudio(); if (a.paused) playChant(); else a.pause();
+  });
+  function closeWelcome(withSound) {
+    if (withSound) playChant();
+    try { sessionStorage.setItem('ag-welcomed', '1'); } catch (e) {}
+    if (!wel) { root.classList.remove('w-on'); return; }
+    wel.classList.add('leaving');
+    setTimeout(function () { root.classList.remove('w-on'); wel.classList.remove('leaving'); var m = document.getElementById('main'); if (m) { m.setAttribute('tabindex', '-1'); m.focus({ preventScroll: true }); } }, 600);
+  }
+  if (wel) {
+    var we = wel.querySelector('.w-enter'), wq = wel.querySelector('.w-quiet');
+    // "प्रवेश करें" plays the chant when it exists; before the file exists it just enters
+    we.addEventListener('click', function () { closeWelcome(wel.classList.contains('has-audio')); });
+    wq.addEventListener('click', function () { closeWelcome(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('w-on')) closeWelcome(false); });
+    if (root.classList.contains('w-on')) setTimeout(function () { we.focus({ preventScroll: true }); }, 50);
+  }
+
   // ---------- visitor counter (आगंतुक संख्या) ----------
   // Free public counter (abacus.jasoncameron.dev). One count per browser session, on whichever page the visitor
-  // arrives; the total is shown on the home page only.
+  // arrives; the total is shown in the footer of every page.
   (function () {
     var vc = document.querySelector('.visitors .vc');
     var API = 'https://abacus.jasoncameron.dev', NS = 'adhyatm-granthavali-k7q2', KEY = 'visitors';

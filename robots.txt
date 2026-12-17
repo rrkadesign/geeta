@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://geetadarshan.com/sitemap.xml
